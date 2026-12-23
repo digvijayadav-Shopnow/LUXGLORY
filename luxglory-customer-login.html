@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Customer Account & Delivery | LUXGLORY</title>
+<style>
+:root{--black:#080808;--panel:#121212;--gold:#d6b56d;--silver:#c7c7c7;--white:#f7f5ef;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--black);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{padding:18px 6%;border-bottom:1px solid #39332a;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:Georgia,serif;font-size:25px;letter-spacing:3px;color:var(--gold);font-weight:bold}
+header a{color:var(--silver);text-decoration:none;font-size:13px}
+main{max-width:850px;margin:35px auto;padding:0 16px 50px}
+.intro{text-align:center;margin-bottom:28px}.intro h1{font-family:Georgia,serif;font-size:clamp(27px,5vw,40px);font-weight:400;margin:0 0 9px}.intro p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.card{background:var(--panel);border:1px solid #3d3528;border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 12px 35px #0008}
+h2{font-family:Georgia,serif;font-weight:400;color:var(--gold);font-size:22px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}
+label{font-size:12px;color:var(--silver);letter-spacing:.4px}
+input,select,textarea{width:100%;border:1px solid #4a453b;border-radius:8px;background:#090909;color:#fff;padding:13px;font:14px Arial;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:82px;resize:vertical}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:8px;padding:13px 18px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(110deg,#b8954d,#f0d99a);color:#15110a;flex:1}
+.secondary{background:transparent;border:1px solid #81704c;color:var(--silver)}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+.status{display:none;padding:12px;border:1px solid #6e5b32;border-radius:8px;color:#f0d99a;margin-top:14px;font-size:13px}
+.saved{display:none;border-top:1px solid #39332a;margin-top:18px;padding-top:16px;color:var(--silver);font-size:13px;line-height:1.7}
+@media(max-width:600px){header{padding:15px 18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:17px}main{margin-top:25px}}
+</style>
+</head>
+<body>
+<header><div class="logo">LUXGLORY</div><a href="index.html">← Back to Store</a></header>
+<main>
+  <div class="intro"><h1>Customer Account</h1><p>Save your contact details and delivery address for a smoother shopping experience.</p></div>
+  <form id="customerForm">
+    <section class="card">
+      <h2>Customer Details</h2>
+      <div class="grid">
+        <div class="field"><label for="name">FULL NAME *</label><input id="name" name="name" autocomplete="name" required placeholder="Enter your full name"></div>
+        <div class="field"><label for="phone">MOBILE NUMBER *</label><input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9+ ()-]{10,16}" required placeholder="10-digit mobile number"></div>
+        <div class="field full"><label for="email">EMAIL ADDRESS (OPTIONAL)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Delivery Address</h2>
+      <div class="grid">
+        <div class="field full"><label for="address">HOUSE / FLAT / BUILDING, STREET *</label><textarea id="address" name="address" autocomplete="street-address" required placeholder="Flat number, building, street, landmark"></textarea></div>
+        <div class="field"><label for="city">CITY *</label><input id="city" name="city" autocomplete="address-level2" required placeholder="City"></div>
+        <div class="field"><label for="state">STATE *</label><input id="state" name="state" autocomplete="address-level1" required placeholder="State"></div>
+        <div class="field"><label for="pin">PIN CODE *</label><input id="pin" name="pin" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit PIN code"></div>
+        <div class="field"><label for="landmark">LANDMARK (OPTIONAL)</label><input id="landmark" name="landmark" placeholder="Nearby landmark"></div>
+        <div class="field"><label for="addressType">ADDRESS TYPE</label><select id="addressType" name="addressType"><option>Home</option><option>Work</option><option>Other</option></select></div>
+        <div class="field"><label for="deliveryNote">DELIVERY INSTRUCTIONS (OPTIONAL)</label><input id="deliveryNote" name="deliveryNote" placeholder="e.g. Call on arrival"></div>
+      </div>
+      <div class="actions"><button class="primary" type="submit">Save Customer Details</button><button class="secondary" type="button" id="clearBtn">Clear Form</button></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="saved" id="savedDetails"></div>
+      <p class="note">Privacy: This standalone page saves the details only in this browser on this device using local storage. It does not create a secure online account or send your address to LUXGLORY. Do not use this as a real login system for sensitive information.</p>
+    </section>
+  </form>
+</main>
+<script>
+const form=document.getElementById('customerForm');
+const statusBox=document.getElementById('status');
+const savedBox=document.getElementById('savedDetails');
+const fields=['name','phone','email','address','city','state','pin','landmark','addressType','deliveryNote'];
+function showSaved(data){
+  savedBox.style.display='block';
+  savedBox.textContent='Saved on this device: '+data.name+' · '+data.phone+' · '+data.address+', '+data.city+', '+data.state+' '+data.pin;
+}
+try{
+  const previous=JSON.parse(localStorage.getItem('luxgloryCustomer')||'null');
+  if(previous){fields.forEach(k=>{const el=document.getElementById(k);if(el&&previous[k])el.value=previous[k]});showSaved(previous)}
+}catch(e){}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!form.reportValidity())return;
+  const data={};fields.forEach(k=>data[k]=document.getElementById(k).value.trim());
+  try{
+    localStorage.setItem('luxgloryCustomer',JSON.stringify(data));
+    statusBox.textContent='Your customer and delivery details have been saved on this device.';
+    statusBox.style.display='block';showSaved(data);
+  }catch(err){
+    statusBox.textContent='Could not save details in this browser. Please check browser storage settings.';
+    statusBox.style.display='block';
+  }
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  form.reset();try{localStorage.removeItem('luxgloryCustomer')}catch(e){}
+  statusBox.textContent='Form and locally saved details cleared.';statusBox.style.display='block';savedBox.style.display='none';
+});
+</script>
+</body>
+</html>
